@@ -1,5 +1,7 @@
 # QueueForge — Distributed Job Processing System
 
+[![CI](https://github.com/imranfarooq-dev/QueueForge/actions/workflows/ci.yml/badge.svg)](https://github.com/imranfarooq-dev/QueueForge/actions/workflows/ci.yml)
+
 A Spring Boot job-processing backend that simulates real-world infrastructure used in modern SaaS platforms.
 
 The current step (Step 2 expanded) implements the **Producer side** end-to-end:
