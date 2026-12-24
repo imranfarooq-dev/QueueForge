@@ -39,6 +39,29 @@ QueueMetricsTask  ──►  @Scheduled — logs Redis queue depth every 30s
 @Cacheable("jobs") on getById  ──►  Redis-backed cache (auto-evicted on writes)
 ```
 
+### Service topology (Docker Compose)
+
+The full stack in `docker-compose.yml` is eight services segmented across three bridge networks:
+
+| Service     | Image / build                  | Networks         | Published ports |
+|-------------|--------------------------------|------------------|-----------------|
+| `proxy`     | `nginx:1.27-alpine`            | edge             | `80`, `443`     |
+| `api`       | built from `Dockerfile`        | edge, backend    | —               |
+| `client`    | `queueforgeclient` image       | edge             | —               |
+| `worker`    | `queueforgeworker` image       | backend          | —               |
+| `postgres`  | `postgres:16-alpine`           | backend          | —               |
+| `redis`     | `redis:7-alpine`               | backend          | —               |
+| `kafka`     | `confluentinc/cp-kafka`        | backend, broker  | —               |
+| `zookeeper` | `confluentinc/cp-zookeeper`    | broker           | —               |
+
+- **edge** — public-facing tier: `proxy`, `api`, `client`. The proxy terminates HTTP/S and routes to the api and client over this network.
+- **backend** — application + datastores: `api`, `worker`, `postgres`, `redis`, `kafka`.
+- **broker** — Kafka/ZooKeeper coordination: `kafka`, `zookeeper`.
+
+Only `proxy` publishes host ports (`80`/`443`); every other service is unexposed. The datastores (`postgres`, `redis`, `kafka`, `zookeeper`) are internal-only and reached by service name on the Compose networks — e.g. `postgres:5432`, `redis:6379`, `kafka:9092`.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the full deployment detail.
+
 ---
 
 ## Concepts demonstrated
