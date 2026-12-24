@@ -24,5 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate docker-compose
+        run: docker compose --env-file .env.example config -q
       - name: Build Docker image
         run: docker build -t queueforge:ci .
