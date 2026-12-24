@@ -22,7 +22,9 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.docker"
           printf '{"auths":{}}' > "$GITHUB_WORKSPACE/.docker/config.json"
+          ln -sf "$HOME/.docker/cli-plugins" "$GITHUB_WORKSPACE/.docker/cli-plugins"
           echo "DOCKER_CONFIG=$GITHUB_WORKSPACE/.docker" >> "$GITHUB_ENV"
+          echo "DOCKER_HOST=unix://$HOME/.docker/run/docker.sock" >> "$GITHUB_ENV"
 
       - name: Prepare environment
         run: test -f .env || cp .env.example .env
